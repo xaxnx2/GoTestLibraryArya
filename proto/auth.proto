@@ -1,0 +1,78 @@
+syntax = "proto3";
+package auth;
+option go_package = "./proto";
+
+import "google/protobuf/timestamp.proto";
+
+// --- Models ---
+
+message User {
+  int64 id = 1;
+  string username = 2;
+  string password = 3;
+}
+
+message Book {
+  int64 id = 1;
+  string title = 2;
+	string author = 3;
+	google.protobuf.Timestamp published_date = 4;
+	string status = 5;  
+}
+
+message BorrowedBooks  {
+  int64 id = 1;
+	int64 book__id= 2;
+	int64 user_ID = 3;    
+	google.protobuf.Timestamp borrow_date = 4;
+	google.protobuf.Timestamp return_date = 5;
+}
+
+// --- Service ---
+
+service AuthService {
+  rpc Register(RegisterRequest) returns (RegisterResponse);
+  rpc Login(LoginRequest) returns (LoginResponse);
+}
+
+service Books {
+  rpc GetBooks(Empty) returns (BookList);
+  rpc CreateBooks(Book) returns (Book);
+}
+
+service BorrowService {
+  rpc CreateBorrowed(BorrowedBooks) returns (BorrowedBooks);
+  rpc UpdateBorrowed(BorrowedBooks) returns (BorrowedBooks); 
+}
+
+// --- Req/Res ---
+
+message Empty {}
+
+message RegisterRequest {
+  string username = 1;
+  string password = 2;
+}
+
+message RegisterResponse {
+  User user = 1;
+  string message = 2;
+}
+
+message LoginRequest {
+  string username = 1;
+  string password = 2;
+}
+
+message LoginResponse {
+  string token = 1;
+  string message = 2;
+}
+
+message BookList {
+  repeated Book books = 1;
+}
+
+message Borrowed {
+  BorrowedBooks records = 1;
+}
